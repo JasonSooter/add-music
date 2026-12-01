@@ -12,6 +12,7 @@
       "description": "yt-dlp and ytmusicapi track YouTube's changes: an old version stops downloading or searching. Update them as soon as a release lands, not on the weekly schedule, and merge on green.",
       "matchPackageNames": ["yt-dlp", "yt-dlp-ejs", "ytmusicapi"],
       "groupName": "youtube clients",
+      "groupSlug": "youtube-clients",
       "schedule": ["at any time"],
       "automerge": true
     },
