@@ -4,8 +4,8 @@
   "labels": ["dependencies"],
   "packageRules": [
     {
-      "description": "Patch and digest updates merge themselves once CI is green.",
-      "matchUpdateTypes": ["patch", "digest", "pin", "pinDigest"],
+      "description": "Patch, digest and weekly lockfile updates merge themselves once CI is green.",
+      "matchUpdateTypes": ["patch", "digest", "pin", "pinDigest", "lockFileMaintenance"],
       "automerge": true
     },
     {
