@@ -1,25 +1,46 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>JasonSooter/renovate-config"],
-  "labels": ["dependencies"],
+  "extends": [
+    "local>JasonSooter/renovate-config"
+  ],
+  "labels": [
+    "dependencies"
+  ],
   "packageRules": [
     {
       "description": "Patch, digest and weekly lockfile updates merge themselves once CI is green.",
-      "matchUpdateTypes": ["patch", "digest", "pin", "pinDigest", "lockFileMaintenance"],
+      "matchUpdateTypes": [
+        "patch",
+        "digest",
+        "pin",
+        "pinDigest",
+        "lockFileMaintenance"
+      ],
       "automerge": true
     },
     {
-      "description": "yt-dlp and ytmusicapi track YouTube's changes: an old version stops downloading or searching. Update them as soon as a release lands, not on the weekly schedule, and merge on green.",
-      "matchPackageNames": ["yt-dlp", "yt-dlp-ejs", "ytmusicapi"],
+      "description": "yt-dlp and ytmusicapi track YouTube's changes: an old version stops downloading or searching. Update them as soon as a release lands, not on the weekly schedule, and merge on green. rangeStrategy bump: pyproject's '>=' floor is always satisfied by a new release, so without it Renovate proposed nothing and only weekly lockfile maintenance could move the lock (yt-dlp sat on 2026.10.26 into December).",
+      "matchPackageNames": [
+        "yt-dlp",
+        "yt-dlp-ejs",
+        "ytmusicapi"
+      ],
       "groupName": "youtube clients",
       "groupSlug": "youtube-clients",
-      "schedule": ["at any time"],
-      "automerge": true
+      "schedule": [
+        "at any time"
+      ],
+      "automerge": true,
+      "rangeStrategy": "bump"
     },
     {
       "description": "Only patch releases and digest updates of Python 3.12.",
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["python"],
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "python"
+      ],
       "allowedVersions": "/^3\\.12(\\.\\d+)?-slim$/"
     }
   ]
