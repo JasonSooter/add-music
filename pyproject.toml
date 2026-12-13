@@ -13,8 +13,8 @@ dependencies = [
     "mutagen>=1.48.1",
     "pillow>=13.0.0",
     "uvicorn[standard]>=0.54.0",
-    "yt-dlp[default]>=2026.10.26",
-    "ytmusicapi>=1.12.3",
+    "yt-dlp[default]>=2026.12.12",
+    "ytmusicapi>=1.12.4",
 ]
 
 [project.scripts]

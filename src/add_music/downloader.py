@@ -38,12 +38,41 @@ def download(video_id: str, dest_dir: Path, stem: str) -> Path:
         "overwrites": True,
         "retries": 5,
     }
-    with YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(f"https://music.youtube.com/watch?v={video_id}", download=True)
+    info = _with_403_retries(lambda: _extract(YoutubeDL, opts, video_id))
     path = Path(info["requested_downloads"][0]["filepath"])
     if not path.exists():
         raise RuntimeError(f"yt-dlp reported {path} but it is not there")
     return path
+
+
+ATTEMPTS = 3
+RETRY_WAIT = 5.0
+
+
+def _extract(YoutubeDL, opts: dict, video_id: str) -> dict:
+    # A fresh YoutubeDL per attempt: stream URLs are signed per extraction,
+    # so a retry must fetch new ones rather than re-request the refused one.
+    with YoutubeDL(opts) as ydl:
+        return ydl.extract_info(f"https://music.youtube.com/watch?v={video_id}", download=True)
+
+
+def _with_403_retries(attempt, sleep=None):
+    """Run `attempt`, retrying when YouTube refuses the stream with HTTP 403.
+
+    YouTube intermittently answers a valid stream URL with 403 Forbidden
+    (2026-12-12/13: the same songs failed, then downloaded fine minutes later
+    on the same yt-dlp). yt-dlp's own `retries` don't cover a 403, so a fresh
+    extraction -- new signed URLs -- is retried here. Other errors fail at once."""
+    import time
+
+    sleep = sleep or time.sleep
+    for n in range(1, ATTEMPTS + 1):
+        try:
+            return attempt()
+        except Exception as e:
+            if "403" not in str(e) or n == ATTEMPTS:
+                raise
+            sleep(RETRY_WAIT * n)
 
 
 def fetch(url: str) -> bytes:

@@ -57,3 +57,34 @@ def test_interrupted_run_finishes(tmp_path):
 
     assert convert(src, tmp_path / "people" / ".add-music-staging", encode) == mp3
     assert not src.exists()
+
+
+def test_403_is_retried_with_a_fresh_extraction():
+    from add_music.downloader import _with_403_retries
+    calls, waits = [], []
+
+    def attempt():
+        calls.append(1)
+        if len(calls) < 3:
+            raise RuntimeError("ERROR: unable to download video data: HTTP Error 403: Forbidden")
+        return {"ok": True}
+
+    assert _with_403_retries(attempt, sleep=waits.append) == {"ok": True}
+    assert len(calls) == 3 and waits == [5.0, 10.0]
+
+
+def test_other_errors_and_persistent_403_still_fail():
+    import pytest
+    from add_music.downloader import _with_403_retries
+
+    with pytest.raises(RuntimeError, match="unavailable"):
+        _with_403_retries(lambda: (_ for _ in ()).throw(RuntimeError("Video unavailable")), sleep=lambda s: None)
+    n = []
+
+    def always_403():
+        n.append(1)
+        raise RuntimeError("HTTP Error 403: Forbidden")
+
+    with pytest.raises(RuntimeError, match="403"):
+        _with_403_retries(always_403, sleep=lambda s: None)
+    assert len(n) == 3
